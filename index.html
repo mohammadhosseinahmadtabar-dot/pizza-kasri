@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیتزای کسری | بازی آموزش کسر</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: Tahoma, "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", sans-serif;
+    direction: rtl;
+    color: #2f2a26;
+    background: linear-gradient(180deg, #fff7ec 0%, #eaf6ff 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 12px 12px 92px;
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.7;
+    transition: background .3s, color .3s;
+  }
+
+  .app { max-width: 1120px; margin: 0 auto; }
+  h1, h2, h3 { margin: 0; }
+
+  /* ============ نوار بالا ============ */
+  .topbar {
+    background: #ffffff;
+    border-radius: 26px;
+    padding: 16px 70px 14px 16px;
+    box-shadow: 0 8px 24px rgba(160, 120, 60, .13);
+    border: 3px solid #ffe8c9;
+    text-align: center;
+    position: relative;
+    transition: background .3s, border-color .3s;
+  }
+
+  .hamburger-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: none;
+    background: #ffe8c9;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    transition: background .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hamburger-btn:hover { background: #ffd9a8; }
+  .hamburger-btn:focus-visible { outline: 3px solid #2e86de; outline-offset: 2px; }
+  .hamburger-btn span {
+    width: 24px;
+    height: 3px;
+    background: #b45309;
+    border-radius: 2px;
+    transition: background .3s;
+  }
+
+  .topbar h1 {
+    font-size: clamp(1.35rem, 4.2vw, 2rem);
+    color: #d2691e;
+    letter-spacing: .2px;
+  }
+
+  .subtitle {
+    margin: 2px 0 4px;
+    font-size: clamp(.85rem, 2.6vw, 1rem);
+    color: #7a6a58;
+    font-weight: 700;
+  }
+
+  .user-greeting {
+    margin: 0 0 8px;
+    font-size: clamp(.85rem, 2.6vw, .98rem);
+    font-weight: 800;
+    color: #1d7a35;
+  }
+  .user-greeting b { color: #d2691e; }
+
+  .level-branch {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 10px;
+  }
+  .level-step {
+    font-size: 1.2rem;
+    opacity: .3;
+    transition: transform .3s, opacity .3s, filter .3s;
+    padding: 2px 3px;
+    filter: grayscale(1);
+  }
+  .level-step.passed { opacity: .7; filter: grayscale(.5); }
+  .level-step.active {
+    opacity: 1;
+    transform: scale(1.35);
+    filter: drop-shadow(0 0 6px rgba(255, 165, 0, .6));
+  }
+  @keyframes levelPulse {
+    0%, 100% { transform: scale(1.35); }
+    50% { transform: scale(1.55); }
+  }
+  .level-step.active.pulse { animation: levelPulse .6s ease; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .topping-btn {
+    width: 88px;
+    min-height: 88px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: #fffdf9;
+    border: 3px solid #ffe0b2;
+    border-radius: 20px;
+    cursor: grab;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 800;
+    color: #5b4636;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .topping-btn svg { width: 42px; height: 42px; display: block; pointer-events: none; }
+  .topping-btn span { pointer-events: none; }
+  .topping-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(180, 130, 70, .18); }
+  .topping-btn:active { transform: scale(.95); cursor: grabbing; }
+  .topping-btn.selected {
+    border-color: #ff8a3d;
+    background: #fff1e0;
+    box-shadow: 0 0 0 4px #ffd9b0 inset, 0 6px 14px rgba(255, 138, 61, .28);
+    transform: translateY(-2px);
+  }
+  .topping-btn:focus-visible { outline: 3px solid #2e86de; outline-offset: 3px; }
+
+  .hint {
+    margin: 12px 0 0;
+    font-size: clamp(.78rem, 2.4vw, .92rem);
+    color: #8a7864;
+    font-weight: 700;
+    min-height: 1.7em;
+    transition: color .2s;
+  }
+  .hint.alert { color: #c2410c; }
+  .hint.success { color: #17692e; }
+
+  /* ============ چیدمان ============ */
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 16px;
+    align-items: start;
+    margin-top: 16px;
+  }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 14px 14px 16px;
+    box-shadow: 0 8px 22px rgba(160, 120, 60, .12);
+    border: 3px solid #fff0dc;
+    transition: background .3s, border-color .3s;
+  }
+  .card h2 {
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    color: #b45309;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 3px dashed #ffe0b2;
+    transition: color .3s, border-color .3s;
+  }
+
+  .order-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px;
+    border-radius: 14px;
+    background: #fffaf2;
+    border: 2px solid #fff1dc;
+    font-size: clamp(.82rem, 2.5vw, .95rem);
+    font-weight: 700;
+    color: #4a3a2c;
+    transition: background .3s, border-color .3s, color .3s;
+  }
+  .order-icon {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-radius: 50%;
+    border: 2px solid #ffe6c4;
+    transition: background .3s, border-color .3s;
+  }
+  .order-icon svg { width: 24px; height: 24px; }
+  .order-text { flex: 1 1 auto; line-height: 1.9; }
+  .order-text b { color: #b45309; }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    font-weight: 900;
+    font-size: 1.02rem;
+    color: #c2410c;
+    vertical-align: middle;
+    margin: 0 4px;
+    transform: translateY(-1px);
+  }
+  .frac .num { border-bottom: 2.5px solid currentColor; padding: 0 5px 3px; }
+  .frac .den { padding: 3px 5px 0; }
+  .frac.sm { font-size: .92rem; }
+
+  /* ============ پیتزا ============ */
+  .pizza-card { display: flex; flex-direction: column; align-items: center; }
+  .pizza-wrap { width: 100%; max-width: 440px; }
+  #pizza { width: 100%; height: auto; display: block; touch-action: manipulation; }
+
+  .slice { stroke: #c98a3f; stroke-width: 2; cursor: pointer; transition: fill .15s ease; }
+  .slice:hover { fill: #ffe7a8; }
+  .slice.is-target { fill: #fff0b8; stroke: #ff8a3d; stroke-width: 5; }
+  .slice:focus-visible { outline: none; stroke: #2e86de; stroke-width: 6; }
+
+  @keyframes flashSlice { 0% { fill: #ffdada; } 100% { fill: inherit; } }
+  .slice.flash { animation: flashSlice .45s ease; }
+
+  .slice-label {
+    font-size: 19px;
+    font-weight: 900;
+    fill: #b9772e;
+    pointer-events: none;
+    font-family: Tahoma, sans-serif;
+  }
+
+  .topping { cursor: pointer; }
+  .topping:hover { filter: drop-shadow(0 0 4px #ffffff) brightness(1.08); }
+  .topping:focus-visible { outline: none; filter: drop-shadow(0 0 5px #2e86de); }
+
+  @keyframes popIn {
+    from { transform: scale(.15); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .pop { transform-box: fill-box; transform-origin: center; animation: popIn .4s cubic-bezier(.2, 1.4, .5, 1); }
+
+  /* ============ دکمه‌ها ============ */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 14px;
+    width: 100%;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: clamp(.95rem, 2.8vw, 1.08rem);
+    font-weight: 900;
+    color: #fff;
+    padding: 13px 28px;
+    min-height: 56px;
+    min-width: 150px;
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .btn.primary { background: linear-gradient(180deg, #5fd177, #37a94e); box-shadow: 0 6px 0 #2b843c; }
+  .btn.danger { background: linear-gradient(180deg, #ffa08f, #f0705a); box-shadow: 0 6px 0 #c1523d; }
+  .btn.secondary { background: linear-gradient(180deg, #9fb3c8, #7d90a4); box-shadow: 0 6px 0 #5d6f82; }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+  .btn:focus-visible { outline: 3px solid #2e86de; outline-offset: 3px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.35); transform: none; box-shadow: none; }
+
+  /* ============ بازخورد ============ */
+  .feedback { margin-top: 16px; }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .score-box {
+    background: linear-gradient(180deg, #fff9ec, #fff2d8);
+    border: 3px solid #ffd88a;
+    border-radius: 20px;
+    padding: 12px 14px;
+    text-align: center;
+    animation: riseIn .45s ease;
+    margin-bottom: 12px;
+    transition: background .3s, border-color .3s;
+  }
+  .score-line { font-size: clamp(1.05rem, 3.4vw, 1.4rem); font-weight: 900; color: #b45309; }
+  .score-num { display: inline-block; font-size: 1.35em; color: #d2691e; animation: riseIn .55s ease; }
+  .score-sub { font-size: clamp(.85rem, 2.6vw, 1rem); font-weight: 800; color: #6b5a48; margin-top: 2px; }
+  .score-msg { margin-top: 8px; font-size: clamp(.88rem, 2.7vw, 1.02rem); font-weight: 800; color: #1d7a35; }
+
+  .level-change {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: clamp(.85rem, 2.6vw, 1rem);
+    animation: riseIn .5s ease;
+  }
+  .level-change.up { background: #e0f5e3; color: #17692e; border: 2px solid #8edb92; }
+  .level-change.down { background: #fff0eb; color: #a8261c; border: 2px solid #ffb5a0; }
+  .level-change.same { background: #f0f0f0; color: #555; border: 2px solid #ccc; }
+
+  .fb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .fb-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border-inline-start: 7px solid #ccc;
+    font-size: clamp(.8rem, 2.5vw, .95rem);
+    font-weight: 700;
+    animation: riseIn .35s ease backwards;
+    transition: background .3s;
+  }
+  .fb-row.ok { background: #f1fbf3; border-inline-start-color: #35a853; }
+  .fb-row.no { background: #fff3f1; border-inline-start-color: #e14b3b; }
+  .fb-icon {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-radius: 50%;
+    border: 2px solid #eee;
+  }
+  .fb-icon svg { width: 24px; height: 24px; }
+  .fb-text { flex: 1 1 180px; }
+  .fb-text b { color: #b45309; }
+  .badge {
+    flex: 0 0 auto;
+    font-size: .76rem;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.ok { background: #d7f5dd; color: #17692e; }
+  .badge.no { background: #ffe0dc; color: #a8261c; }
+
+  /* ============ شبح ============ */
+  .ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 68px;
+    height: 68px;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 900;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .28));
+  }
+  .ghost svg { width: 100%; height: 100%; display: block; }
+
+  /* ============ منوی همبرگری ============ */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 32, 20, .45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility 0s .3s;
+    z-index: 1100;
+  }
+  .menu-overlay.open { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s 0s; }
+
+  .menu-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 300px;
+    max-width: 85vw;
+    height: 100vh;
+    background: #ffffff;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, .18);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform .3s ease, visibility 0s .3s, background .3s;
+    overflow-y: auto;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-drawer.open { transform: translateX(0); visibility: visible; transition: transform .3s ease, visibility 0s 0s, background .3s; }
+
+  .menu-header {
+    padding: 20px 18px 14px;
+    background: linear-gradient(135deg, #ffe8c9, #ffd9a8);
+    border-bottom: 3px solid #ffc78a;
+  }
+  .menu-user { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .menu-avatar {
+    flex: 0 0 auto;
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+    background: #fff;
+    border-radius: 50%;
+    border: 2px solid #fff;
+  }
+  .menu-name { font-size: 1.1rem; font-weight: 900; color: #8a4a10; }
+  .menu-level { font-size: .85rem; font-weight: 700; color: #6b3a08; }
+  .menu-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #6b3a08;
+  }
+  .menu-stats > div {
+    background: rgba(255, 255, 255, .6);
+    padding: 6px 10px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .menu-stats b { color: #b45309; font-size: 1rem; }
+
+  .menu-list { list-style: none; margin: 0; padding: 10px 8px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .menu-list li { margin: 0; }
+  .menu-list button {
+    width: 100%;
+    padding: 14px 16px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #4a3a2c;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background .15s, color .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .menu-list button:hover { background: #fff1e0; }
+  .menu-list button:focus-visible { outline: 3px solid #2e86de; outline-offset: -3px; }
+  .menu-list button .menu-icon { font-size: 1.3rem; }
+  .menu-list button.danger-btn { color: #a8261c; }
+  .menu-list button.danger-btn:hover { background: #fff0eb; }
+
+  /* ============ مودال عمومی ============ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 32, 20, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1300;
+  }
+  .modal-box {
+    background: #fff;
+    border-radius: 24px;
+    padding: 20px 18px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, .25);
+    border: 4px solid #ffe0b2;
+    animation: riseIn .3s ease;
+    transition: background .3s, border-color .3s;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal-box h3 { color: #c2410c; font-size: 1.15rem; margin-bottom: 10px; }
+  .modal-box p { margin: 0 0 14px; font-size: .95rem; font-weight: 700; color: #5b4636; }
+  .modal-box input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    border: 3px solid #ffe0b2;
+    border-radius: 14px;
+    margin: 10px 0 16px;
+    text-align: center;
+    background: #fffdf9;
+    color: #2f2a26;
+    transition: border-color .15s, background .3s, color .3s;
+  }
+  .modal-box input[type="text"]:focus { outline: none; border-color: #ff8a3d; box-shadow: 0 0 0 4px rgba(255, 138, 61, .18); }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .modal-actions .btn { min-width: 130px; }
+  .modal-actions.column { flex-direction: column; align-items: stretch; }
+  .modal-actions.column .btn { min-width: unset; width: 100%; }
+
+  .guide-content { text-align: right; font-size: .92rem; line-height: 1.9; margin: 0 0 16px; color: #4a3a2c; }
+  .guide-content h4 { color: #b45309; font-size: .98rem; margin: 12px 0 6px; }
+  .guide-content ol, .guide-content ul { padding-right: 22px; margin: 0 0 8px; }
+  .guide-content li { margin-bottom: 4px; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; text-align: center; }
+  .stat-item {
+    background: #fff9ec;
+    border-radius: 12px;
+    padding: 10px 8px;
+    border: 2px solid #ffe0b2;
+    transition: background .3s, border-color .3s;
+  }
+  .stat-value { font-size: 1.4rem; font-weight: 900; color: #d2691e; }
+  .stat-label { font-size: .78rem; color: #7a6a58; font-weight: 700; }
+
+  /* ============ پابرگ ============ */
+  .teacher {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 800;
+    text-align: center;
+    padding: 12px 10px;
+    font-size: clamp(.85rem, 2.7vw, 1rem);
+    font-weight: 900;
+    color: #7a4b12;
+    background: linear-gradient(180deg, #fff4e0, #ffe8c4);
+    border-top: 3px solid #ffd08a;
+    box-shadow: 0 -4px 16px rgba(170, 130, 70, .16);
+    transition: background .3s, color .3s, border-color .3s;
+  }
+
+  /* ============ تم تاریک ============ */
+  body.dark-mode {
+    background: linear-gradient(180deg, #1a1a2e 0%, #0f0f23 100%);
+    color: #e0e0e0;
+  }
+  body.dark-mode .topbar,
+  body.dark-mode .card,
+  body.dark-mode .modal-box {
+    background: #2a2a3e;
+    border-color: #3a3a4e;
+  }
+  body.dark-mode .hamburger-btn { background: #3a3a4e; }
+  body.dark-mode .hamburger-btn:hover { background: #4a4a5e; }
+  body.dark-mode .hamburger-btn span { background: #ffa500; }
+  body.dark-mode h1, body.dark-mode h2, body.dark-mode h3 { color: #ffa500; }
+  body.dark-mode .card h2 { border-bottom-color: #3a3a4e; }
+  body.dark-mode .subtitle { color: #a0a0b0; }
+  body.dark-mode .user-greeting { color: #80ff80; }
+  body.dark-mode .user-greeting b { color: #ffa500; }
+  body.dark-mode .hint { color: #8a8a9a; }
+  body.dark-mode .hint.alert { color: #ff8a6a; }
+  body.dark-mode .hint.success { color: #80ff80; }
+  body.dark-mode .order-item { background: #1f1f30; border-color: #3a3a4e; color: #d0d0d0; }
+  body.dark-mode .order-item b { color: #ffa500; }
+  body.dark-mode .order-icon { background: #2a2a3e; border-color: #4a4a5e; }
+  body.dark-mode .topping-btn { background: #2a2a3e; border-color: #4a4a5e; color: #e0e0e0; }
+  body.dark-mode .topping-btn:hover { background: #3a3a4e; }
+  body.dark-mode .topping-btn.selected { background: #3a2a1e; border-color: #ffa500; }
+  body.dark-mode .frac { color: #ffa500; }
+  body.dark-mode .teacher { background: linear-gradient(180deg, #2a2a3e, #1f1f30); color: #ffa500; border-top-color: #3a3a4e; }
+  body.dark-mode .score-box { background: linear-gradient(180deg, #2a2a3e, #1f1f30); border-color: #4a4a5e; }
+  body.dark-mode .score-line { color: #ffa500; }
+  body.dark-mode .score-sub, body.dark-mode .score-msg { color: #a0a0b0; }
+  body.dark-mode .fb-row.ok { background: #1f2f1f; }
+  body.dark-mode .fb-row.no { background: #2f1f1f; }
+  body.dark-mode .badge.ok { background: #2a5a2a; color: #80ff80; }
+  body.dark-mode .badge.no { background: #5a2a2a; color: #ff8080; }
+  body.dark-mode .fb-text b { color: #ffa500; }
+  body.dark-mode .slice { stroke: #5a4a3a; }
+  body.dark-mode .slice-label { fill: #ffa500; }
+  body.dark-mode .fb-icon { background: #2a2a3e; border-color: #4a4a5e; }
+  body.dark-mode .menu-drawer { background: #2a2a3e; }
+  body.dark-mode .menu-header { background: linear-gradient(135deg, #3a2a1e, #2a1f14); border-bottom-color: #4a3a2e; }
+  body.dark-mode .menu-name { color: #ffa500; }
+  body.dark-mode .menu-level { color: #c0c0d0; }
+  body.dark-mode .menu-stats > div { background: rgba(255, 255, 255, .08); color: #e0e0e0; }
+  body.dark-mode .menu-stats b { color: #ffa500; }
+  body.dark-mode .menu-list button { color: #e0e0e0; }
+  body.dark-mode .menu-list button:hover { background: #3a3a4e; }
+  body.dark-mode .menu-list button.danger-btn { color: #ff8a6a; }
+  body.dark-mode .menu-list button.danger-btn:hover { background: #3a2020; }
+  body.dark-mode .menu-avatar { background: #2a2a3e; border-color: #4a4a5e; }
+  body.dark-mode .modal-box input[type="text"] { background: #1f1f30; border-color: #4a4a5e; color: #e0e0e0; }
+  body.dark-mode .guide-content { color: #d0d0d0; }
+  body.dark-mode .guide-content h4 { color: #ffa500; }
+  body.dark-mode .stat-item { background: #1f1f30; border-color: #4a4a5e; }
+  body.dark-mode .stat-label { color: #a0a0b0; }
+  body.dark-mode .level-change.up { background: #1f3f1f; color: #80ff80; border-color: #2a5a2a; }
+  body.dark-mode .level-change.down { background: #3f1f1f; color: #ff8a6a; border-color: #5a2a2a; }
+  body.dark-mode .level-change.same { background: #2a2a3e; color: #a0a0b0; border-color: #4a4a5e; }
+  body.dark-mode .btn.secondary { background: linear-gradient(180deg, #5a6a7a, #4a5a6a); box-shadow: 0 6px 0 #3a4a5a; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="باز کردن منو" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <h1>🍕 پیتزای کسری</h1>
+    <p class="subtitle">هر بخش پیتزا یک هشتم است.</p>
+    <div class="level-branch" id="levelBranch" aria-label="سطح فعلی">
+      <span class="level-step" data-lvl="1" title="آسان">🌱</span>
+      <span class="level-step" data-lvl="2" title="متوسط">🌿</span>
+      <span class="level-step" data-lvl="3" title="دشوار">🔥</span>
+      <span class="level-step" data-lvl="4" title="استاد">👑</span>
+    </div>
+    <p class="user-greeting" id="userGreeting" hidden></p>
+
+    <div class="toolbar" id="toolbar" role="toolbar" aria-label="نوار تاپینگ‌ها"></div>
+
+    <p class="hint" id="hint">
+      یک تاپینگ را بکش و روی بخش رها کن، یا اول تاپینگ را انتخاب کن و بعد روی بخش بزن.
+    </p>
+  </header>
+
+  <div class="layout">
+    <section class="card order" aria-labelledby="orderTitle">
+      <h2 id="orderTitle">📋 دستور پخت</h2>
+      <ul class="order-list" id="orderList"></ul>
+    </section>
+
+    <section class="card pizza-card" aria-labelledby="pizzaTitle">
+      <h2 id="pizzaTitle">🍕 پیتزای تو</h2>
+      <div class="pizza-wrap">
+        <svg id="pizza" viewBox="0 0 400 400" role="img" aria-label="پیتزای دایره‌ای تقسیم‌شده به هشت بخش مساوی">
+          <g id="slicesLayer"></g>
+          <circle id="crust" cx="200" cy="200" r="168" fill="none" stroke="#d99b3f" stroke-width="18" pointer-events="none"></circle>
+          <g id="labelsLayer" pointer-events="none"></g>
+          <g id="toppingsLayer"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="checkBtn" class="btn primary" data-mode="check">بررسی کن</button>
+        <button type="button" id="clearBtn" class="btn danger">پاک کردن همه</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card feedback" id="feedback" hidden aria-live="polite"></section>
+</div>
+
+<!-- منوی همبرگری -->
+<div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
+<nav class="menu-drawer" id="menuDrawer" aria-label="منوی اصلی">
+  <div class="menu-header">
+    <div class="menu-user">
+      <span class="menu-avatar">👤</span>
+      <div>
+        <div class="menu-name" id="menuName">کاربر مهمان</div>
+        <div class="menu-level" id="menuLevel">سطح: آسان 🌱</div>
+      </div>
+    </div>
+    <div class="menu-stats">
+      <div>تلاش‌ها: <b id="statAttempts">۰</b></div>
+      <div>بهترین امتیاز: <b id="statBest">۰</b></div>
+    </div>
+  </div>
+  <ul class="menu-list">
+    <li><button type="button" id="menuHome"><span class="menu-icon">🏠</span> خانه</button></li>
+    <li><button type="button" id="menuGuide"><span class="menu-icon">📖</span> راهنمای استفاده</button></li>
+    <li><button type="button" id="menuAbout"><span class="menu-icon">ℹ️</span> درباره برنامه</button></li>
+    <li><button type="button" id="menuTheme"><span class="menu-icon" id="themeIcon">🌙</span> <span id="themeLabel">حالت تاریک</span></button></li>
+    <li><button type="button" id="menuBackup"><span class="menu-icon">💾</span> بکاپ برنامه</button></li>
+    <li><button type="button" id="menuExit" class="danger-btn"><span class="menu-icon">🚪</span> خروج</button></li>
+  </ul>
+</nav>
+
+<!-- مودال نام کاربر -->
+<div class="modal" id="usernameModal" hidden role="dialog" aria-modal="true" aria-labelledby="usernameTitle">
+  <div class="modal-box">
+    <h3 id="usernameTitle">👋 خوش آمدی!</h3>
+    <p>اسمت چیه تا بتونیم تجربه‌ات رو شخصی‌سازی کنیم؟</p>
+    <input type="text" id="usernameInput" placeholder="اسمت رو بنویس..." maxlength="30" autocomplete="off">
+    <div class="modal-actions">
+      <button type="button" class="btn primary" id="usernameSubmit">شروع بازی</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال راهنما -->
+<div class="modal" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal-box">
+    <h3 id="guideTitle">📖 راهنمای استفاده</h3>
+    <div class="guide-content">
+      <h4>چطور بازی کنیم؟</h4>
+      <ol>
+        <li>هر بخش پیتزا نشان‌دهنده <b>یک هشتم (۱/۸)</b> است.</li>
+        <li>در کارت «دستور پخت»، می‌بینی از هر تاپینگ چقدر باید روی پیتزا بگذاری.</li>
+        <li>تاپینگ‌ها را با <b>کشیدن</b> روی بخش‌ها رها کن، یا اول تاپینگ را انتخاب و بعد روی بخش بزن.</li>
+        <li>برای حذف یک تاپینگ از یک بخش، روی آن کلیک کن.</li>
+        <li>وقتی همه را چیدی، دکمه <b>«بررسی کن»</b> را بزن.</li>
+        <li>بر اساس امتیازت، سطح بعدی یا قبلی فعال می‌شود!</li>
+      </ol>
+      <h4>سطوح یادگیری (شاخه‌ای)</h4>
+      <ul>
+        <li>🌱 <b>آسان:</b> ۳ تاپینگ، مقادیر ۱ تا ۳</li>
+        <li>🌿 <b>متوسط:</b> ۵ تاپینگ، مقادیر ۱ تا ۵</li>
+        <li>🔥 <b>دشوار:</b> ۷ تاپینگ، مقادیر ۱ تا ۷</li>
+        <li>👑 <b>استاد:</b> ۸ تاپینگ، مقادیر ۱ تا ۸</li>
+      </ul>
+      <p style="font-size:.85rem;color:#8a7864;margin-top:10px;">امتیاز بالای ۸۰ → ارتقا به سطح بعد • امتیاز زیر ۵۰ → بازگشت به سطح قبل</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn primary" data-close-modal="guideModal">فهمیدم!</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال درباره -->
+<div class="modal" id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="modal-box">
+    <h3 id="aboutTitle">ℹ️ درباره برنامه</h3>
+    <div class="guide-content" style="text-align:center;">
+      <p><b>«پیتزای کسری»</b> یک بازی آموزشی تعاملی برای یادگیری کسرهاست.</p>
+      <p>🎯 <b>هدف:</b> کمک به درک مفهوم کسر، جمع، تفریق و مقایسه آن‌ها با یک پیتزای هشت‌بخشی.</p>
+      <p>👨‍🏫 <b>مخاطب:</b> دانش‌آموزان پایه‌های ابتدایی</p>
+      <p>📚 <b>روش آموزش:</b> شاخه‌ای و تطبیقی — سطح سختی بر اساس عملکرد تو تنظیم می‌شود.</p>
+      <p>🎨 <b>آموزگار:</b> آقای احمدتبار</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn primary" data-close-modal="aboutModal">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال بکاپ -->
+<div class="modal" id="backupModal" hidden role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+  <div class="modal-box">
+    <h3 id="backupTitle">💾 بکاپ برنامه</h3>
+    <p>فایل بکاپ شامل اطلاعات کاربری و امتیازات توست. می‌توانی آن را ذخیره کنی یا از یک فایل قبلی بازیابی کنی.</p>
+    <input type="file" id="backupUpload" accept=".json,application/json" hidden>
+    <div class="modal-actions column">
+      <button type="button" class="btn primary" id="backupDownload">⬇️ دانلود فایل بکاپ</button>
+      <button type="button" class="btn secondary" id="backupRestoreBtn">⬆️ بازیابی از فایل</button>
+      <button type="button" class="btn secondary" data-close-modal="backupModal">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تأیید پاک کردن -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <h3 id="modalTitle">پاک کردن همه تاپینگ‌ها</h3>
+    <p>مطمئنی می‌خواهی همه تاپینگ‌های روی پیتزا پاک شوند؟ دستور پخت تغییری نمی‌کند.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn primary" id="modalYes">بله، پاک کن</button>
+      <button type="button" class="btn secondary" id="modalNo">نه، برگرد</button>
+    </div>
+  </div>
+</div>
+
+<div id="ghost" class="ghost" hidden aria-hidden="true"></div>
+<footer class="teacher">آموزگار: آقای احمدتبار</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     ۱) ابزارهای کمکی
+     ========================================================= */
+  var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+  function toFa(v) { return String(v).replace(/[0-9]/g, function (d) { return FA_DIGITS[Number(d)]; }); }
+
+  var SLICE_COUNT = 8;
+  var DEN = 8;
+  var CX = 200, CY = 200, R = 168;
+
+  function polar(angleDeg, radius) {
+    var a = (angleDeg - 90) * Math.PI / 180;
+    return [CX + radius * Math.cos(a), CY + radius * Math.sin(a)];
+  }
+  function fracHTML(n, d, extra) {
+    return '<span class="frac ' + (extra || '') + '"><span class="num">' + toFa(n) + '</span><span class="den">' + toFa(d) + '</span></span>';
+  }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  /* =========================================================
+     ۲) تاپینگ‌ها
+     ========================================================= */
+  var TOPPINGS = [
+    { id: 'mushroom', name: 'قارچ',
+      svg: '<ellipse cx="0" cy="-2" rx="9" ry="6.4" fill="#d9a066" stroke="#a97544" stroke-width="1"/><rect x="-3" y="1.5" width="6" height="8.5" rx="3" fill="#f6ead8" stroke="#cbb08c" stroke-width="1"/><circle cx="-4" cy="-3" r="1.5" fill="#b98a55"/><circle cx="3.4" cy="-1.4" r="1.2" fill="#b98a55"/>' },
+    { id: 'tomato', name: 'گوجه‌فرنگی',
+      svg: '<circle cx="0" cy="1" r="8.4" fill="#e2483f" stroke="#b52f28" stroke-width="1"/><circle cx="-3" cy="-1.5" r="2" fill="#f47b72" opacity=".85"/><path d="M0,-7 L2.6,-3.2 L7,-3.6 L3.6,-0.6 L5,4 L0,1.6 L-5,4 L-3.6,-0.6 L-7,-3.6 L-2.6,-3.2 Z" fill="#4caf50"/>' },
+    { id: 'pepper', name: 'فلفل دلمه‌ای',
+      svg: '<path d="M-8,-3 C-9,4 -4,9 0,9 C4,9 9,4 8,-3 C6,-6 -6,-6 -8,-3 Z" fill="#4caf50" stroke="#2f7d32" stroke-width="1"/><rect x="-1.6" y="-9" width="3.2" height="5" rx="1.6" fill="#2f7d32"/><path d="M-4,-1 C-4,3 -2,5 0,5" fill="none" stroke="#8edb92" stroke-width="1.2" stroke-linecap="round"/>' },
+    { id: 'olive', name: 'زیتون',
+      svg: '<circle cx="0" cy="0" r="8" fill="#4b3b57" stroke="#2f2438" stroke-width="1"/><circle cx="0" cy="0" r="3.2" fill="#e8e0f0"/>' },
+    { id: 'sausage', name: 'سوسیس',
+      svg: '<rect x="-9" y="-5" width="18" height="10" rx="5" fill="#e07a6b" stroke="#b25446" stroke-width="1"/><circle cx="-4.5" cy="0" r="1.3" fill="#f9d2ca"/><circle cx="0.5" cy="-1.6" r="1.3" fill="#f9d2ca"/><circle cx="5" cy="1.4" r="1.3" fill="#f9d2ca"/>' },
+    { id: 'cheese', name: 'پنیر',
+      svg: '<path d="M-9,5.5 L0,-8 L9,5.5 Z" fill="#ffd54f" stroke="#e0a800" stroke-width="1"/><circle cx="-2" cy="1.8" r="1.7" fill="#f0a800"/><circle cx="3" cy="2.4" r="1.3" fill="#f0a800"/>' },
+    { id: 'corn', name: 'ذرت',
+      svg: '<circle cx="-3.6" cy="-3" r="3.1" fill="#ffd93b" stroke="#dfb200" stroke-width=".9"/><circle cx="3.6" cy="-3" r="3.1" fill="#ffd93b" stroke="#dfb200" stroke-width=".9"/><circle cx="0" cy="3.2" r="3.1" fill="#ffd93b" stroke="#dfb200" stroke-width=".9"/><circle cx="0" cy="-3.4" r="2.6" fill="#ffe873" stroke="#dfb200" stroke-width=".9"/>' },
+    { id: 'onion', name: 'پیاز',
+      svg: '<circle cx="0" cy="0" r="8.4" fill="#f6ecf9" stroke="#b98fca" stroke-width="1.2"/><circle cx="0" cy="0" r="4.6" fill="none" stroke="#b98fca" stroke-width="1.3"/><circle cx="0" cy="0" r="1.5" fill="#b98fca"/>' }
+  ];
+  var TOPPING_MAP = {};
+  TOPPINGS.forEach(function (t) { TOPPING_MAP[t.id] = t; });
+
+  /* =========================================================
+     ۳) سطوح یادگیری شاخه‌ای
+     ========================================================= */
+  var LEVELS = [
+    { name: 'آسان',   emoji: '🌱', count: 3, maxVal: 3 },
+    { name: 'متوسط',  emoji: '🌿', count: 5, maxVal: 5 },
+    { name: 'دشوار',  emoji: '🔥', count: 7, maxVal: 7 },
+    { name: 'استاد',  emoji: '👑', count: 8, maxVal: 8 }
+  ];
+
+  /* =========================================================
+     ۴) وضعیت بازی
+     ========================================================= */
+  var appData = { currentUser: '', users: {} };
+  var activeToppingIds = [];
+  var targets = {};
+  var sliceToppings = [];
+  var selectedTopping = null;
+  var highlightedSlice = null;
+  var dragState = null;
+  var suppressClick = false;
+  var pendingLevelUp = false;
+  var pendingLevelDown = false;
+  var lastLevelChange = null;
+
+  for (var s = 0; s < SLICE_COUNT; s++) sliceToppings.push(new Set());
+
+  /* =========================================================
+     ۵) ذخیره/بارگذاری
+     ========================================================= */
+  function loadState() {
+    try {
+      var raw = localStorage.getItem('pizzaFractionsState');
+      if (raw) {
+        var data = JSON.parse(raw);
+        if (typeof data.currentUser === 'string') appData.currentUser = data.currentUser;
+        if (data.users && typeof data.users === 'object') appData.users = data.users;
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function saveState() {
+    try { localStorage.setItem('pizzaFractionsState', JSON.stringify(appData)); } catch (e) { /* ignore */ }
+  }
+  function currentUserData() {
+    if (!appData.currentUser) return null;
+    return appData.users[appData.currentUser] || null;
+  }
+  function ensureUserData(name) {
+    if (!appData.users[name]) {
+      appData.users[name] = {
+        level: 1,
+        scores: [],
+        totalAttempts: 0,
+        correctItems: 0,
+        totalItems: 0,
+        bestScore: 0
+      };
+    }
+    return appData.users[name];
+  }
+  function getLevel() {
+    var u = currentUserData();
+    return (u && u.level) ? u.level : 1;
+  }
+  function setLevel(l) {
+    var u = currentUserData();
+    if (u) u.level = Math.max(1, Math.min(LEVELS.length, l));
+    saveState();
+  }
+
+  /* =========================================================
+     ۶) عناصر
+     ========================================================= */
+  var toolbar = document.getElementById('toolbar');
+  var orderList = document.getElementById('orderList');
+  var pizza = document.getElementById('pizza');
+  var slicesLayer = document.getElementById('slicesLayer');
+  var labelsLayer = document.getElementById('labelsLayer');
+  var toppingsLayer = document.getElementById('toppingsLayer');
+  var checkBtn = document.getElementById('checkBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var feedbackEl = document.getElementById('feedback');
+  var hintEl = document.getElementById('hint');
+  var ghost = document.getElementById('ghost');
+  var modalEl = document.getElementById('modal');
+  var modalYes = document.getElementById('modalYes');
+  var modalNo = document.getElementById('modalNo');
+  var userGreeting = document.getElementById('userGreeting');
+  var levelBranch = document.getElementById('levelBranch');
+
+  var hamburgerBtn = document.getElementById('hamburgerBtn');
+  var menuDrawer = document.getElementById('menuDrawer');
+  var menuOverlay = document.getElementById('menuOverlay');
+  var menuName = document.getElementById('menuName');
+  var menuLevel = document.getElementById('menuLevel');
+  var statAttempts = document.getElementById('statAttempts');
+  var statBest = document.getElementById('statBest');
+  var themeIcon = document.getElementById('themeIcon');
+  var themeLabel = document.getElementById('themeLabel');
+
+  var HINT_DEFAULT = 'یک تاپینگ را بکش و روی بخش رها کن، یا اول تاپینگ را انتخاب کن و بعد روی بخش بزن.';
+  var hintTimer = null;
+
+  /* =========================================================
+     ۷) تولید سؤال بر اساس سطح
+     ========================================================= */
+  function generateTargets() {
+    var level = getLevel();
+    var cfg = LEVELS[level - 1];
+    // پاک کردن
+    TOPPINGS.forEach(function (t) { targets[t.id] = 0; });
+    // انتخاب تاپینگ‌های فعال
+    var shuffled = shuffle(TOPPINGS.slice());
+    var active = shuffled.slice(0, cfg.count);
+    activeToppingIds = active.map(function (t) { return t.id; });
+    // مقادیر یکتا از ۱ تا maxVal
+    var pool = [];
+    for (var i = 1; i <= cfg.maxVal; i++) pool.push(i);
+    pool = shuffle(pool);
+    // یک تاپینگ صفر، بقیه مقادیر یکتا
+    var zeroIdx = Math.floor(Math.random() * active.length);
+    var vi = 0;
+    active.forEach(function (t, i) {
+      if (i === zeroIdx) {
+        targets[t.id] = 0;
+      } else {
+        targets[t.id] = pool[vi++];
+      }
+    });
+  }
+
+  /* =========================================================
+     ۸) نمایش نوار تاپینگ‌ها
+     ========================================================= */
+  function buildToolbar() {
+    var html = '';
+    activeToppingIds.forEach(function (id) {
+      var t = TOPPING_MAP[id];
+      html +=
+        '<button type="button" class="topping-btn" data-topping="' + t.id + '"' +
+        ' aria-pressed="false" aria-label="انتخاب ' + t.name + '">' +
+        '<svg viewBox="-13 -13 26 26" aria-hidden="true">' + t.svg + '</svg>' +
+        '<span>' + t.name + '</span>' +
+        '</button>';
+    });
+    toolbar.innerHTML = html;
+  }
+
+  /* =========================================================
+     ۹) نمایش دستور پخت
+     ========================================================= */
+  function renderOrder() {
+    var html = '';
+    activeToppingIds.forEach(function (id) {
+      var t = TOPPING_MAP[id];
+      var value = targets[id];
+      var text;
+      if (value === 0) {
+        text = 'روی هیچ بخشی <b>' + t.name + '</b> نگذار؛ یعنی ' + fracHTML(0, DEN);
+      } else {
+        text = 'روی ' + fracHTML(value, DEN) + ' پیتزا <b>' + t.name + '</b> بگذار.';
+      }
+      html +=
+        '<li class="order-item">' +
+        '<span class="order-icon" aria-hidden="true"><svg viewBox="-13 -13 26 26">' + t.svg + '</svg></span>' +
+        '<span class="order-text">' + text + '</span>' +
+        '</li>';
+    });
+    orderList.innerHTML = html;
+  }
+
+  /* =========================================================
+     ۱۰) نمایش سطح (شاخه)
+     ========================================================= */
+  function updateLevelDisplay() {
+    var level = getLevel();
+    var cfg = LEVELS[level - 1];
+    var steps = levelBranch.querySelectorAll('.level-step');
+    steps.forEach(function (step) {
+      var lvl = Number(step.dataset.lvl);
+      step.classList.remove('active', 'passed', 'pulse');
+      if (lvl < level) step.classList.add('passed');
+      if (lvl === level) { step.classList.add('active', 'pulse'); }
+    });
+    setTimeout(function () {
+      steps.forEach(function (step) { step.classList.remove('pulse'); });
+    }, 700);
+    var u = currentUserData();
+    if (u) {
+      menuLevel.textContent = 'سطح: ' + cfg.name + ' ' + cfg.emoji;
+    }
+  }
+
+  /* =========================================================
+     ۱۱) نمایش تاپینگ‌های روی پیتزا
+     ========================================================= */
+  function renderToppings(animateTarget) {
+    var html = '';
+    sliceToppings.forEach(function (set, sliceIndex) {
+      var ids = Array.from(set);
+      var k = ids.length;
+      if (k === 0) return;
+      var midAngle = sliceIndex * 45 + 22.5;
+      var baseRadius = (k <= 3) ? R * 0.58 : R * 0.63;
+      var base = polar(midAngle, baseRadius);
+      var ringRadius = (k === 1) ? 0 : (k <= 2 ? 12 : (k <= 4 ? 18 : (k <= 6 ? 22 : 25)));
+      var scale = (k === 1) ? 1.18 : (k <= 2 ? 1 : (k <= 4 ? 0.82 : (k <= 6 ? 0.7 : 0.6)));
+      ids.forEach(function (id, j) {
+        var x = base[0], y = base[1];
+        if (k > 1) {
+          var ang = -Math.PI / 2 + j * (2 * Math.PI / k);
+          x = base[0] + ringRadius * Math.cos(ang);
+          y = base[1] + ringRadius * Math.sin(ang);
+        }
+        var t = TOPPING_MAP[id];
+        var shouldAnimate = animateTarget && animateTarget.slice === sliceIndex && animateTarget.id === id;
+        html +=
+          '<g class="topping" data-slice="' + sliceIndex + '" data-topping="' + id + '"' +
+          ' transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + scale + ')"' +
+          ' tabindex="0" role="button"' +
+          ' aria-label="حذف ' + t.name + ' از بخش شماره ' + toFa(sliceIndex + 1) + '">' +
+          '<g class="' + (shouldAnimate ? 'pop' : '') + '">' + t.svg + '</g>' +
+          '</g>';
+      });
+    });
+    toppingsLayer.innerHTML = html;
+  }
+
+  /* =========================================================
+     ۱۲) افزودن/حذف تاپینگ
+     ========================================================= */
+  function addTopping(toppingId, sliceIndex) {
+    if (!toppingId || !TOPPING_MAP[toppingId]) return;
+    if (sliceIndex < 0 || sliceIndex >= SLICE_COUNT) return;
+    if (activeToppingIds.indexOf(toppingId) === -1) return;
+    var set = sliceToppings[sliceIndex];
+    if (set.has(toppingId)) { pulseSlice(sliceIndex); return; }
+    set.add(toppingId);
+    renderToppings({ slice: sliceIndex, id: toppingId });
+    updateClearButton();
+  }
+  function removeTopping(toppingId, sliceIndex) {
+    if (sliceIndex < 0 || sliceIndex >= SLICE_COUNT) return;
+    var set = sliceToppings[sliceIndex];
+    if (!set.has(toppingId)) return;
+    set.delete(toppingId);
+    renderToppings(null);
+    updateClearButton();
+  }
+  function pulseSlice(sliceIndex) {
+    var el = slicesLayer.querySelector('.slice[data-slice="' + sliceIndex + '"]');
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.getBoundingClientRect();
+    el.classList.add('flash');
+    setTimeout(function () { el.classList.remove('flash'); }, 480);
+  }
+
+  /* =========================================================
+     ۱۳) انتخاب تاپینگ
+     ========================================================= */
+  function selectTopping(toppingId) {
+    selectedTopping = (selectedTopping === toppingId) ? null : toppingId;
+    var buttons = toolbar.querySelectorAll('.topping-btn');
+    for (var i = 0; i < buttons.length; i++) {
+      var on = buttons[i].dataset.topping === selectedTopping;
+      buttons[i].classList.toggle('selected', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  /* =========================================================
+     ۱۴) درگ و دراپ
+     ========================================================= */
+  function showGhost(id) {
+    var t = TOPPING_MAP[id];
+    if (!t) return;
+    ghost.innerHTML = '<svg viewBox="-13 -13 26 26">' + t.svg + '</svg>';
+    ghost.hidden = false;
+  }
+  function moveGhost(x, y) { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; }
+  function hideGhost() { ghost.hidden = true; ghost.innerHTML = ''; }
+
+  function sliceUnderPoint(x, y) {
+    if (typeof document.elementFromPoint !== 'function') return null;
+    var el = document.elementFromPoint(x, y);
+    if (!el || typeof el.closest !== 'function') return null;
+    var sliceEl = el.closest('.slice');
+    if (sliceEl) return sliceEl;
+    var toppingEl = el.closest('.topping');
+    if (toppingEl) return slicesLayer.querySelector('.slice[data-slice="' + toppingEl.dataset.slice + '"]');
+    return null;
+  }
+  function highlightSlice(el) {
+    if (highlightedSlice === el) return;
+    if (highlightedSlice) highlightedSlice.classList.remove('is-target');
+    highlightedSlice = el;
+    if (highlightedSlice) highlightedSlice.classList.add('is-target');
+  }
+  function onDragMove(e) {
+    if (!dragState) return;
+    var dx = e.clientX - dragState.startX;
+    var dy = e.clientY - dragState.startY;
+    if (!dragState.ghostShown && Math.sqrt(dx * dx + dy * dy) > 8) {
+      dragState.ghostShown = true;
+      showGhost(dragState.id);
+    }
+    if (dragState.ghostShown) {
+      if (e.cancelable) e.preventDefault();
+      moveGhost(e.clientX, e.clientY);
+      highlightSlice(sliceUnderPoint(e.clientX, e.clientY));
+    }
+  }
+  function onDragEnd(e) {
+    window.removeEventListener('pointermove', onDragMove);
+    window.removeEventListener('pointerup', onDragEnd);
+    window.removeEventListener('pointercancel', onDragEnd);
+    if (!dragState) return;
+    var finished = dragState;
+    dragState = null;
+    hideGhost();
+    highlightSlice(null);
+    if (finished.ghostShown) {
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 350);
+      if (e.type === 'pointerup') {
+        var sliceEl = sliceUnderPoint(e.clientX, e.clientY);
+        if (sliceEl) addTopping(finished.id, Number(sliceEl.dataset.slice));
+      }
+    } else {
+      selectTopping(finished.id);
+    }
+  }
+  toolbar.addEventListener('pointerdown', function (e) {
+    var btn = e.target.closest ? e.target.closest('.topping-btn') : null;
+    if (!btn) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragState = { id: btn.dataset.topping, startX: e.clientX, startY: e.clientY, ghostShown: false };
+    window.addEventListener('pointermove', onDragMove, { passive: false });
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+  });
+
+  /* =========================================================
+     ۱۵) کلیک روی اسلایس‌ها و تاپینگ‌های پیتزا
+     ========================================================= */
+  slicesLayer.addEventListener('click', function (e) {
+    if (suppressClick) return;
+    var el = e.target.closest ? e.target.closest('.slice') : null;
+    if (!el) return;
+    if (selectedTopping) addTopping(selectedTopping, Number(el.dataset.slice));
+    else flashHint('اول یک تاپینگ از نوار بالا انتخاب کن، بعد روی بخش بزن.');
+  });
+  toppingsLayer.addEventListener('click', function (e) {
+    if (suppressClick) return;
+    var el = e.target.closest ? e.target.closest('.topping') : null;
+    if (!el) return;
+    removeTopping(el.dataset.topping, Number(el.dataset.slice));
+  });
+  pizza.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var target = e.target.closest ? e.target.closest('[data-slice]') : null;
+    if (!target) return;
+    e.preventDefault();
+    if (target.classList.contains('topping')) removeTopping(target.dataset.topping, Number(target.dataset.slice));
+    else if (selectedTopping) addTopping(selectedTopping, Number(target.dataset.slice));
+    else flashHint('اول یک تاپینگ از نوار بالا انتخاب کن، بعد روی بخش بزن.');
+  });
+  toolbar.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var btn = e.target.closest ? e.target.closest('.topping-btn') : null;
+    if (!btn) return;
+    e.preventDefault();
+    selectTopping(btn.dataset.topping);
+  });
+
+  /* =========================================================
+     ۱۶) پیام راهنما
+     ========================================================= */
+  function flashHint(msg, type) {
+    hintEl.textContent = msg;
+    hintEl.classList.remove('alert', 'success');
+    if (type) hintEl.classList.add(type);
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () {
+      hintEl.textContent = HINT_DEFAULT;
+      hintEl.classList.remove('alert', 'success');
+    }, 2400);
+  }
+
+  /* =========================================================
+     ۱۷) شمارش
+     ========================================================= */
+  function countTopping(id) {
+    var c = 0;
+    for (var i = 0; i < SLICE_COUNT; i++) if (sliceToppings[i].has(id)) c++;
+    return c;
+  }
+
+  /* =========================================================
+     ۱۸) بررسی و امتیاز
+     ========================================================= */
+  function overallMessage(score) {
+    if (score === 100) return '🎉 وای! همه دستورها دقیقاً درست است. تو یک آشپز کسری واقعی هستی!';
+    if (score >= 75) return '👏 عالی بود! فقط چند مورد کوچک مانده. یک بار دیگر نگاه کن و اصلاحش کن.';
+    if (score >= 50) return '💪 خوب پیش رفتی! بعضی دستورها درست است. با دقت بشمار و دوباره امتحان کن.';
+    return '🌱 شروع خوبی بود! یادت باشد هر بخش یک هشتم پیتزاست. آرام بشمار و دوباره تلاش کن.';
+  }
+  function feedbackText(row) {
+    var name = row.t.name;
+    if (row.ok) return '<b>' + name + '</b>: آفرین! دقیقاً ' + fracHTML(row.target, DEN, 'sm') + ' گذاشتی.';
+    if (row.count > row.target) {
+      return '<b>' + name + '</b>: کمی زیاد است. باید ' + fracHTML(row.target, DEN, 'sm') + ' می‌گذاشتی، اما ' + fracHTML(row.count, DEN, 'sm') + ' گذاشتی.';
+    }
+    return '<b>' + name + '</b>: هنوز کم است. باید ' + fracHTML(row.target, DEN, 'sm') + ' می‌گذاشتی، اما ' + fracHTML(row.count, DEN, 'sm') + ' گذاشتی.';
+  }
+
+  function checkAnswer() {
+    var correctCount = 0;
+    var rows = [];
+    activeToppingIds.forEach(function (id) {
+      var t = TOPPING_MAP[id];
+      var count = countTopping(id);
+      var target = targets[id];
+      var ok = (count === target);
+      if (ok) correctCount++;
+      rows.push({ t: t, count: count, target: target, ok: ok });
+    });
+
+    var total = activeToppingIds.length;
+    var score = Math.round(correctCount / total * 100);
+    var wrongCount = total - correctCount;
+
+    // ثبت در تاریخچه
+    var u = currentUserData();
+    if (u) {
+      u.scores.push({ score: score, level: getLevel(), timestamp: Date.now() });
+      if (u.scores.length > 50) u.scores.shift();
+      u.totalAttempts = (u.totalAttempts || 0) + 1;
+      u.correctItems = (u.correctItems || 0) + correctCount;
+      u.totalItems = (u.totalItems || 0) + total;
+      if (!u.bestScore || score > u.bestScore) u.bestScore = score;
+      saveState();
+    }
+
+    // تعیین شاخه‌ی بعدی
+    var currentLevel = getLevel();
+    pendingLevelUp = false;
+    pendingLevelDown = false;
+    lastLevelChange = null;
+
+    if (score >= 80 && currentLevel < LEVELS.length) {
+      pendingLevelUp = true;
+      lastLevelChange = { direction: 'up', from: currentLevel, to: currentLevel + 1 };
+    } else if (score < 50 && currentLevel > 1) {
+      pendingLevelDown = true;
+      lastLevelChange = { direction: 'down', from: currentLevel, to: currentLevel - 1 };
+    } else {
+      lastLevelChange = { direction: 'same', level: currentLevel };
+    }
+
+    var rowsHTML = '';
+    rows.forEach(function (row, index) {
+      rowsHTML +=
+        '<li class="fb-row ' + (row.ok ? 'ok' : 'no') + '" style="animation-delay:' + (index * 40) + 'ms">' +
+        '<span class="fb-icon" aria-hidden="true"><svg viewBox="-13 -13 26 26">' + row.t.svg + '</svg></span>' +
+        '<span class="fb-text">' + feedbackText(row) + '</span>' +
+        '<span class="badge ' + (row.ok ? 'ok' : 'no') + '">' + (row.ok ? '✓ درست' : '✗ نیازمند اصلاح') + '</span>' +
+        '</li>';
+    });
+
+    var levelChangeHTML = '';
+    if (lastLevelChange && lastLevelChange.direction === 'up') {
+      var nxt = LEVELS[lastLevelChange.to - 1];
+      levelChangeHTML = '<div class="level-change up">🎉 آفرین! به سطح <b>' + nxt.name + ' ' + nxt.emoji + '</b> ارتقا پیدا کردی! با «سؤال بعدی» چالش جدید شروع می‌شود.</div>';
+    } else if (lastLevelChange && lastLevelChange.direction === 'down') {
+      var prv = LEVELS[lastLevelChange.to - 1];
+      levelChangeHTML = '<div class="level-change down">🌱 بیا کمی تمرین کنیم. به سطح <b>' + prv.name + ' ' + prv.emoji + '</b> برمی‌گردیم. با «سؤال بعدی» شروع کن!</div>';
+    } else if (lastLevelChange && lastLevelChange.direction === 'same') {
+      var cur = LEVELS[lastLevelChange.level - 1];
+      levelChangeHTML = '<div class="level-change same">همین سطح <b>' + cur.name + ' ' + cur.emoji + '</b> ادامه می‌دهیم. یک بار دیگر امتحان کن!</div>';
+    }
+
+    feedbackEl.innerHTML =
+      '<div class="score-box">' +
+      '<div class="score-line">امتیاز تو: <span class="score-num">' + toFa(score) + '</span> از ۱۰۰</div>' +
+      '<div class="score-sub">' + toFa(correctCount) + ' مورد درست و ' + toFa(wrongCount) + ' مورد نیازمند اصلاح</div>' +
+      '<div class="score-msg">' + overallMessage(score) + '</div>' +
+      levelChangeHTML +
+      '</div>' +
+      '<ul class="fb-list">' + rowsHTML + '</ul>';
+
+    feedbackEl.hidden = false;
+    updateClearButton();
+    if (typeof feedbackEl.scrollIntoView === 'function') {
+      feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  /* =========================================================
+     ۱۹) شروع سؤال بعدی (تغییر سطح در اینجا اعمال می‌شود)
+     ========================================================= */
+  function startNextQuestion() {
+    if (pendingLevelUp) {
+      setLevel(getLevel() + 1);
+      pendingLevelUp = false;
+    } else if (pendingLevelDown) {
+      setLevel(getLevel() - 1);
+      pendingLevelDown = false;
+    }
+    lastLevelChange = null;
+
+    sliceToppings.forEach(function (set) { set.clear(); });
+    selectedTopping = null;
+    generateTargets();
+    buildToolbar();
+    renderOrder();
+    renderToppings(null);
+    updateLevelDisplay();
+    updateClearButton();
+
+    feedbackEl.hidden = true;
+    feedbackEl.innerHTML = '';
+    hintEl.textContent = HINT_DEFAULT;
+    hintEl.classList.remove('alert', 'success');
+    checkBtn.textContent = 'بررسی کن';
+    checkBtn.dataset.mode = 'check';
+  }
+
+  /* =========================================================
+     ۲۰) پاک کردن
+     ========================================================= */
+  function updateClearButton() {
+    var hasToppings = sliceToppings.some(function (set) { return set.size > 0; });
+    clearBtn.disabled = !(hasToppings || !feedbackEl.hidden);
+  }
+  function openConfirmModal() {
+    modalEl.hidden = false;
+    modalYes.focus();
+  }
+  function closeConfirmModal() {
+    modalEl.hidden = true;
+    clearBtn.focus();
+  }
+  function clearAll() {
+    pendingLevelUp = false;
+    pendingLevelDown = false;
+    lastLevelChange = null;
+    sliceToppings.forEach(function (set) { set.clear(); });
+    renderToppings(null);
+    feedbackEl.hidden = true;
+    feedbackEl.innerHTML = '';
+    checkBtn.textContent = 'بررسی کن';
+    checkBtn.dataset.mode = 'check';
+    updateClearButton();
+  }
+
+  /* =========================================================
+     ۲۱) رویدادهای دکمه‌ها
+     ========================================================= */
+  checkBtn.addEventListener('click', function () {
+    if (checkBtn.dataset.mode === 'next') {
+      startNextQuestion();
+    } else {
+      checkAnswer();
+      checkBtn.textContent = 'سؤال بعدی';
+      checkBtn.dataset.mode = 'next';
+    }
+  });
+
+  clearBtn.addEventListener('click', function () {
+    var hasToppings = sliceToppings.some(function (set) { return set.size > 0; });
+    if (!hasToppings) {
+      feedbackEl.hidden = true;
+      feedbackEl.innerHTML = '';
+      checkBtn.textContent = 'بررسی کن';
+      checkBtn.dataset.mode = 'check';
+      updateClearButton();
+      return;
+    }
+    openConfirmModal();
+  });
+
+  modalYes.addEventListener('click', function () { closeConfirmModal(); clearAll(); });
+  modalNo.addEventListener('click', closeConfirmModal);
+  modalEl.addEventListener('click', function (e) { if (e.target === modalEl) closeConfirmModal(); });
+
+  /* =========================================================
+     ۲۲) منوی همبرگری
+     ========================================================= */
+  function openMenu() {
+    menuDrawer.classList.add('open');
+    menuOverlay.classList.add('open');
+    hamburgerBtn.setAttribute('aria-expanded', 'true');
+    refreshMenuStats();
+  }
+  function closeMenu() {
+    menuDrawer.classList.remove('open');
+    menuOverlay.classList.remove('open');
+    hamburgerBtn.setAttribute('aria-expanded', 'false');
+  }
+  function refreshMenuStats() {
+    var u = currentUserData();
+    if (u) {
+      menuName.textContent = appData.currentUser || 'کاربر';
+      var cfg = LEVELS[getLevel() - 1];
+      menuLevel.textContent = 'سطح: ' + cfg.name + ' ' + cfg.emoji;
+      statAttempts.textContent = toFa(u.totalAttempts || 0);
+      statBest.textContent = toFa(u.bestScore || 0);
+    } else {
+      menuName.textContent = 'کاربر مهمان';
+      menuLevel.textContent = 'سطح: آسان 🌱';
+      statAttempts.textContent = toFa(0);
+      statBest.textContent = toFa(0);
+    }
+  }
+
+  hamburgerBtn.addEventListener('click', function () {
+    if (menuDrawer.classList.contains('open')) closeMenu();
+    else openMenu();
+  });
+  menuOverlay.addEventListener('click', closeMenu);
+
+  /* =========================================================
+     ۲۳) مودال‌های عمومی
+     ========================================================= */
+  function showModalEl(el) { if (el) el.hidden = false; }
+  function hideModalEl(el) { if (el) el.hidden = true; }
+  var genericModals = ['usernameModal', 'guideModal', 'aboutModal', 'backupModal'];
+  genericModals.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function (e) { if (e.target === el && id !== 'usernameModal') hideModalEl(el); });
+  });
+  document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function () { hideModalEl(document.getElementById(btn.dataset.closeModal)); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!modalEl.hidden) { closeConfirmModal(); return; }
+      if (menuDrawer.classList.contains('open')) { closeMenu(); return; }
+      var openGeneric = genericModals.find(function (id) {
+        var el = document.getElementById(id);
+        return el && !el.hidden && id !== 'usernameModal';
+      });
+      if (openGeneric) hideModalEl(document.getElementById(openGeneric));
+    }
+  });
+
+  /* =========================================================
+     ۲۴) نام کاربر
+     ========================================================= */
+  var usernameModal = document.getElementById('usernameModal');
+  var usernameInput = document.getElementById('usernameInput');
+  var usernameSubmit = document.getElementById('usernameSubmit');
+
+  function showUsernameModal() {
+    usernameModal.hidden = false;
+    usernameInput.value = '';
+    setTimeout(function () { usernameInput.focus(); }, 100);
+  }
+  function submitUsername() {
+    var name = (usernameInput.value || '').trim();
+    if (!name) { usernameInput.focus(); return; }
+    if (name.length > 30) name = name.slice(0, 30);
+    appData.currentUser = name;
+    ensureUserData(name);
+    saveState();
+    hideModalEl(usernameModal);
+    onUserReady();
+  }
+  usernameSubmit.addEventListener('click', submitUsername);
+  usernameInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitUsername(); }
+  });
+
+  function onUserReady() {
+    var u = currentUserData();
+    if (!u) return;
+    userGreeting.hidden = false;
+    userGreeting.innerHTML = 'سلام <b>' + escapeHtml(appData.currentUser) + '</b>! 👋';
+    updateLevelDisplay();
+    // شروع سؤال با سطح کاربر
+    pendingLevelUp = false;
+    pendingLevelDown = false;
+    lastLevelChange = null;
+    sliceToppings.forEach(function (set) { set.clear(); });
+    selectedTopping = null;
+    generateTargets();
+    buildToolbar();
+    renderOrder();
+    renderToppings(null);
+    updateClearButton();
+    feedbackEl.hidden = true;
+    feedbackEl.innerHTML = '';
+    checkBtn.textContent = 'بررسی کن';
+    checkBtn.dataset.mode = 'check';
+    hintEl.textContent = HINT_DEFAULT;
+    hintEl.classList.remove('alert', 'success');
+    refreshMenuStats();
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* =========================================================
+     ۲۵) تم لایت/دارک
+     ========================================================= */
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.body.classList.add('dark-mode');
+      themeIcon.textContent = '☀️';
+      themeLabel.textContent = 'حالت روشن';
+      try { localStorage.setItem('pizzaFractionsTheme', 'dark'); } catch (e) {}
+    } else {
+      document.body.classList.remove('dark-mode');
+      themeIcon.textContent = '🌙';
+      themeLabel.textContent = 'حالت تاریک';
+      try { localStorage.setItem('pizzaFractionsTheme', 'light'); } catch (e) {}
+    }
+  }
+  function toggleTheme() {
+    var cur = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+    applyTheme(cur);
+  }
+
+  /* =========================================================
+     ۲۶) بکاپ
+     ========================================================= */
+  var backupUpload = document.getElementById('backupUpload');
+  var backupDownloadBtn = document.getElementById('backupDownload');
+  var backupRestoreBtn = document.getElementById('backupRestoreBtn');
+  var backupModal = document.getElementById('backupModal');
+
+  backupDownloadBtn.addEventListener('click', function () {
+    try {
+      var data = JSON.stringify(appData, null, 2);
+      var blob = new Blob([data], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'pizza-fractions-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+      flashHint('فایل بکاپ دانلود شد.', 'success');
+    } catch (e) {
+      alert('خطا در ایجاد فایل بکاپ');
+    }
+  });
+  backupRestoreBtn.addEventListener('click', function () { backupUpload.click(); });
+  backupUpload.addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        if (!parsed.users || typeof parsed.users !== 'object') throw new Error('فرمت نامعتبر');
+        appData = { currentUser: parsed.currentUser || '', users: parsed.users };
+        saveState();
+        alert('بکاپ با موفقیت بازیابی شد. صفحه بارگذاری مجدد می‌شود.');
+        location.reload();
+      } catch (err) {
+        alert('فایل معتبر نیست: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    backupUpload.value = '';
+  });
+
+  /* =========================================================
+     ۲۷) رویدادهای منو
+     ========================================================= */
+  document.getElementById('menuHome').addEventListener('click', function () {
+    closeMenu();
+    startNextQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    flashHint('سؤال جدید شروع شد! 🍕', 'success');
+  });
+  document.getElementById('menuGuide').addEventListener('click', function () {
+    closeMenu();
+    showModalEl(document.getElementById('guideModal'));
+  });
+  document.getElementById('menuAbout').addEventListener('click', function () {
+    closeMenu();
+    showModalEl(document.getElementById('aboutModal'));
+  });
+  document.getElementById('menuTheme').addEventListener('click', function () {
+    toggleTheme();
+  });
+  document.getElementById('menuBackup').addEventListener('click', function () {
+    closeMenu();
+    showModalEl(backupModal);
+  });
+  document.getElementById('menuExit').addEventListener('click', function () {
+    if (confirm('از برنامه خارج می‌شوی؟ پیشرفتت ذخیره شده است.')) {
+      closeMenu();
+      appData.currentUser = '';
+      saveState();
+      userGreeting.hidden = true;
+      refreshMenuStats();
+      showUsernameModal();
+    }
+  });
+
+  /* =========================================================
+     ۲۸) ساخت بخش‌های پیتزا
+     ========================================================= */
+  function buildPizza() {
+    var html = '', i, p0, p1, fill;
+    for (i = 0; i < SLICE_COUNT; i++) {
+      p0 = polar(i * 45, R);
+      p1 = polar((i + 1) * 45, R);
+      fill = (i % 2 === 0) ? '#fbdc8b' : '#f8cf74';
+      html +=
+        '<path class="slice" data-slice="' + i + '"' +
+        ' d="M ' + CX + ' ' + CY +
+        ' L ' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) +
+        ' A ' + R + ' ' + R + ' 0 0 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' Z"' +
+        ' fill="' + fill + '" tabindex="0" role="button"' +
+        ' aria-label="بخش شماره ' + toFa(i + 1) + ' از هشت"></path>';
+    }
+    slicesLayer.innerHTML = html;
+
+    var labels = '';
+    for (i = 0; i < SLICE_COUNT; i++) {
+      var lp = polar(i * 45 + 22.5, R * 0.84);
+      labels +=
+        '<text class="slice-label" x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) + '"' +
+        ' text-anchor="middle" dominant-baseline="central">' + toFa(i + 1) + '</text>';
+    }
+    labelsLayer.innerHTML = labels;
+  }
+
+  /* =========================================================
+     ۲۹) راه‌اندازی
+     ========================================================= */
+  function init() {
+    loadState();
+    // تم
+    var savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('pizzaFractionsTheme') || 'light'; } catch (e) {}
+    applyTheme(savedTheme);
+
+    buildPizza();
+    // رندر اولیه (سطح ۱ به‌عنوان پیش‌فرض)
+    generateTargets();
+    buildToolbar();
+    renderOrder();
+    renderToppings(null);
+    updateClearButton();
+    hintEl.textContent = HINT_DEFAULT;
+
+    var hasUser = appData.currentUser && appData.users[appData.currentUser];
+    if (hasUser) {
+      onUserReady();
+    } else {
+      showUsernameModal();
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
